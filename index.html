@@ -192,5 +192,62 @@ player.onended=()=>{if(current+1<tracks.length)start(current+1)};
   }
 })();
 </script>
+<style>
+.avis{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+.avis summary{cursor:pointer;color:var(--cyan)}
+.avis ul{list-style:none;padding:0;margin:8px 0;max-height:220px;overflow:auto}
+.avis li{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.avis b{color:#ffd24a;letter-spacing:2px}
+.avis form{display:grid;gap:8px;margin-top:8px}
+.avis input,.avis textarea{width:100%;background:#05030b;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:9px;font:inherit}
+.stars button{background:none;border:0;font-size:1.8rem;color:#4b3a70;padding:0 3px}
+.stars button.sel{color:#ffd24a}
+.send{justify-self:start;border:0;border-radius:4px;padding:9px 18px;background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff}
+.hp{display:none}
+</style>
+<script>
+/* Avis : colle ici l'adresse de ton application Apps Script (elle finit par /exec) */
+const AVIS_URL='';
+if(AVIS_URL){
+  const el=(tag,props)=>Object.assign(document.createElement(tag),props||{});
+  const boxes=new Map();
+  document.querySelectorAll('.track').forEach(t=>{
+    const title=t.dataset.title,d=el('details',{className:'avis'}),sum=el('summary',{textContent:'★ Donner mon avis'}),
+      list=el('ul'),form=el('form'),stars=el('div',{className:'stars'}),
+      name=el('input',{placeholder:'Ton prénom (facultatif)',maxLength:30}),
+      txt=el('textarea',{placeholder:'Ton commentaire',maxLength:400,rows:3}),
+      hp=el('input',{className:'hp',tabIndex:-1,autocomplete:'off'}),
+      send=el('button',{className:'send',textContent:'Envoyer'}),msg=el('p');
+    name.setAttribute('aria-label','Prénom');txt.setAttribute('aria-label','Commentaire');msg.setAttribute('aria-live','polite');
+    let note=0;
+    const paint=()=>[...stars.children].forEach((b,i)=>{b.classList.toggle('sel',i<note);b.setAttribute('aria-pressed',i<note)});
+    for(let i=1;i<=5;i++){const b=el('button',{type:'button',textContent:'★'});b.setAttribute('aria-label',i+' étoile(s) sur 5');b.onclick=()=>{note=i;paint()};stars.append(b)}
+    const box={sum,list,items:[]};boxes.set(title,box);
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(!note){msg.textContent='Choisis d’abord une note avec les étoiles.';return}
+      send.disabled=true;msg.textContent='Envoi…';
+      const avis={morceau:title,note,prenom:name.value.trim(),texte:txt.value.trim()};
+      try{
+        const r=await(await fetch(AVIS_URL,{method:'POST',body:JSON.stringify({...avis,site:hp.value})})).json();
+        if(!r.ok)throw 0;
+        box.items.push(avis);show(box);txt.value='';note=0;paint();msg.textContent='Merci pour ton avis !';
+      }catch(err){msg.textContent='L’avis n’est pas parti. Réessaie dans une minute.'}
+      send.disabled=false;
+    };
+    form.append(stars,name,txt,hp,send,msg);d.append(sum,list,form);t.append(d);
+  });
+  function show(box){
+    const n=box.items.length;
+    if(n){const m=box.items.reduce((a,v)=>a+v.note,0)/n;box.sum.textContent='★ '+m.toFixed(1).replace('.',',')+' / 5 · '+n+' avis'}
+    box.list.replaceChildren(...box.items.slice().reverse().map(v=>{
+      const li=el('li');li.append(el('b',{textContent:'★'.repeat(Math.max(0,Math.min(5,v.note)))}),' ',el('strong',{textContent:v.prenom||'Anonyme'}),el('div',{textContent:v.texte}));return li}));
+  }
+  fetch(AVIS_URL).then(r=>r.json()).then(r=>{
+    for(const v of r.avis){const k=v.morceau.replace(/^'/,'');if(boxes.has(k))boxes.get(k).items.push(v)}
+    boxes.forEach(show);
+  }).catch(()=>{});
+}
+</script>
 </body>
 </html>
