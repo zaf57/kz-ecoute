@@ -18,8 +18,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* Effets : notes flottantes, halo, pochette qui tourne */
+#notes{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+header{position:relative;isolation:auto;padding-top:6px}
+.logo{mix-blend-mode:screen;filter:drop-shadow(0 0 26px #8b2cff66)}
+header p{font-size:1.1rem;color:var(--txt);text-shadow:0 0 12px #8b2cff}
+h2{display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--magenta),var(--cyan),transparent)}
+.track{position:relative;background:#0d0819cc;backdrop-filter:blur(6px);transition:transform .25s,box-shadow .25s,border-color .25s}
+.track:hover{transform:translateY(-3px);border-color:var(--violet);box-shadow:0 8px 30px #8b2cff55}
+.track.on{background:linear-gradient(110deg,#2a0d4acc,#0d0819cc 60%)}
+.track img{transition:border-radius .4s}
+.track.playing img{border-radius:50%;animation:spin 8s linear infinite;box-shadow:0 0 0 3px var(--magenta),0 0 22px var(--cyan)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.play{box-shadow:0 0 18px #f326e666;transition:transform .15s}
+.play:hover{transform:scale(1.1)}
+.playing .play{animation:pulse 1.2s ease-out infinite}
+@keyframes pulse{from{box-shadow:0 0 0 0 #f326e6aa}to{box-shadow:0 0 0 18px #f326e600}}
+.yt{background:#000a}
+</style>
 </head>
 <body>
+<canvas id="notes" aria-hidden="true"></canvas>
 <main>
 <style>
 header{text-align:center}
@@ -42,6 +63,11 @@ header p{color:var(--muted);max-width:44ch;margin:0 auto}
 </style>
 <section>
 <h2>EN AVANT-PREMIÈRE</h2>
+<article class="track" data-src="evina-min.mp3" data-title="Evîna Min">
+<img src="evina-min.jpg" alt="Pochette de Evîna Min">
+<div><h3>Evîna Min</h3><small>Pas encore sorti · 2:46</small></div>
+<button class="play" aria-label="Écouter Evîna Min">▶</button>
+</article>
 <article class="track" data-src="letmeout.mp3" data-title="Let Me Out">
 <img src="letmeout.jpg" alt="Pochette de Let Me Out">
 <div><h3>Let Me Out</h3><small>Pas encore sorti · 3:15</small></div>
@@ -105,7 +131,7 @@ function bars(values){
 function draw(){requestAnimationFrame(draw);if(player.paused)return;an.getByteFrequencyData(data);bars(i=>data[i]/255)}
 bars(i=>.08+.5*Math.abs(Math.sin(i*.7)*Math.sin(i*.11)));
 function refresh(){
-  tracks.forEach((t,i)=>{const on=i===current&&!player.paused;t.classList.toggle('on',i===current);
+  tracks.forEach((t,i)=>{const on=i===current&&!player.paused;t.classList.toggle('on',i===current);t.classList.toggle('playing',on);
     const b=t.querySelector('.play');b.textContent=on?'❚❚':'▶';b.setAttribute('aria-label',(on?'Mettre en pause ':'Écouter ')+t.dataset.title)});
 }
 function start(i){
@@ -116,6 +142,52 @@ function start(i){
 tracks.forEach((t,i)=>t.querySelector('.play').onclick=()=>{if(i===current&&!player.paused)player.pause();else start(i)});
 player.onplay=player.onpause=refresh;
 player.onended=()=>{if(current+1<tracks.length)start(current+1)};
+</script>
+<script>
+/* Notes de musique flottantes, qui réagissent aux basses */
+(()=>{
+  const c=document.getElementById('notes'),x=c.getContext('2d'),colors=['#8b2cff','#f326e6','#22d3ff'];
+  const sprites=[];
+  for(const glyph of ['♪','♫','♬','♩'])for(const col of colors){
+    const s=document.createElement('canvas');s.width=s.height=128;const k=s.getContext('2d');
+    k.font='72px serif';k.textAlign='center';k.textBaseline='middle';k.shadowColor=col;k.shadowBlur=22;
+    k.fillStyle=col;k.fillText(glyph,64,64);k.shadowBlur=6;k.fillStyle='#fff';k.globalAlpha=.45;k.fillText(glyph,64,64);
+    sprites.push(s);
+  }
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let W,H,notes=[],level=0;
+  const note=(px,py,burst)=>({x:px,y:py,s:sprites[Math.random()*sprites.length|0],size:30+Math.random()*50,
+    v:.25+Math.random()*.6,vx:burst?(Math.random()-.5)*5:0,vy:burst?-2-Math.random()*3:0,
+    phase:Math.random()*6.3,a:.3+Math.random()*.55,burst,life:1});
+  function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    notes=Array.from({length:Math.min(46,Math.max(18,W/26|0))},()=>note(Math.random()*W,Math.random()*H));if(still)paint(0)}
+  function paint(t){
+    x.clearRect(0,0,W,H);
+    for(const n of notes){
+      const sz=n.size*(1+level*.6);
+      x.save();x.globalAlpha=n.a*n.life;x.translate(n.x+Math.sin(t/900+n.phase)*18,n.y);x.rotate(Math.sin(t/1200+n.phase)*.35);
+      x.drawImage(n.s,-sz/2,-sz/2,sz,sz);x.restore();
+    }
+  }
+  function loop(t){
+    let target=0;
+    if(an&&!player.paused){for(let i=1;i<9;i++)target+=data[i];target/=8*255}
+    level+=(target-level)*.2;
+    notes=notes.filter(n=>{
+      if(n.burst){n.x+=n.vx;n.y+=n.vy;n.vy+=.03;n.life-=.012;return n.life>0}
+      n.y-=n.v*(1+level*3);if(n.y<-60){n.y=H+60;n.x=Math.random()*W}return true;
+    });
+    paint(t);requestAnimationFrame(loop);
+  }
+  addEventListener('resize',()=>{if(innerWidth!==W)size();else{H=innerHeight;const d=Math.min(devicePixelRatio||1,2);c.height=H*d;x.setTransform(d,0,0,d,0,0)}});
+  size();
+  if(!still){
+    requestAnimationFrame(loop);
+    document.querySelectorAll('.play').forEach(b=>b.addEventListener('click',()=>{
+      const r=b.getBoundingClientRect();for(let i=0;i<14;i++)notes.push(note(r.x+r.width/2,r.y+r.height/2,true));
+    }));
+  }
+})();
 </script>
 </body>
 </html>
