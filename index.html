@@ -144,7 +144,6 @@ function start(i){
 }
 tracks.forEach((t,i)=>t.querySelector('.play').onclick=()=>{if(i===current&&!player.paused)player.pause();else start(i)});
 player.onplay=player.onpause=refresh;
-player.onended=()=>{if(current+1<tracks.length)start(current+1)};
 </script>
 <script>
 /* Notes de musique flottantes, qui réagissent aux basses */
