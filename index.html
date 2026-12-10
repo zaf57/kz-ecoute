@@ -125,6 +125,19 @@ header p{color:var(--muted);max-width:44ch;margin:0 auto}
 <li><a href="https://youtu.be/FmVXYVHMsmo" target="_blank" rel="noopener">Mashenka<span>Ouzbek / Russe</span></a></li>
 </ul>
 </section>
+<style>
+.clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+.clips figure{max-width:340px;width:100%;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;box-shadow:0 0 24px #8b2cff33}
+.clips video{width:100%;aspect-ratio:9/16;display:block;border-radius:4px;background:#000}
+.clips figcaption{font:600 .85rem var(--fd);text-align:center;padding-top:10px}
+</style>
+<section>
+<h2>CLIPS</h2>
+<div class="clips">
+<figure><video controls playsinline preload="none" poster="clips/letmeout.jpg" src="clips/letmeout.mp4"></video><figcaption>Let Me Out</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="clips/soraya.jpg" src="clips/soraya.mp4"></video><figcaption>Soraya</figcaption></figure>
+</div>
+</section>
 </main>
 <style>
 .bar{position:fixed;left:0;right:0;bottom:0;background:#07040ff2;border-top:1px solid var(--line);padding:8px 18px calc(12px + env(safe-area-inset-bottom))}
@@ -273,6 +286,11 @@ if(AVIS_URL){
     boxes.forEach(show);
   }).catch(()=>{});
 }
+</script>
+<script>
+/* Un seul son à la fois entre le lecteur et les clips */
+const medias=[...document.querySelectorAll('audio,video')];
+medias.forEach(m=>m.addEventListener('play',()=>medias.forEach(o=>{if(o!==m)o.pause()})));
 </script>
 </body>
 </html>
