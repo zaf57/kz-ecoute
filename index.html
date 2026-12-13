@@ -95,6 +95,41 @@ header p{color:var(--muted);max-width:44ch;margin:0 auto}
 <button class="play" aria-label="Écouter Evîna Min">▶</button>
 </article>
 </section>
+<style>
+.voices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.voices .track{grid-template-columns:1fr;justify-items:center;text-align:center;margin:0;padding:14px 10px;gap:10px}
+.voices .letter{width:100%;max-width:90px;aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font:800 2.4rem var(--fd);background:linear-gradient(135deg,var(--violet),var(--magenta) 60%,var(--cyan));color:#fff;text-shadow:0 0 14px #000a}
+.voices .track.playing .letter{animation:pulse 1.2s ease-out infinite;box-shadow:0 0 22px var(--magenta)}
+.voices h3{font-size:.8rem;min-height:2.4em}
+.voices .avis{width:100%;text-align:left;font-size:.85rem}
+@media(max-width:560px){.voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section>
+<h2>QUELLE VOIX ?</h2>
+<div class="voices">
+<article class="track voice" data-src="voix/a.mp3" data-title="Voix A · Deep Bass-Baritone">
+<div class="letter" aria-hidden="true">A</div>
+<h3>Deep Bass-Baritone</h3>
+<button class="play" aria-label="Écouter la voix A, Deep Bass-Baritone">▶</button>
+</article>
+<article class="track voice" data-src="voix/b.mp3" data-title="Voix B · Raw Baritone">
+<div class="letter" aria-hidden="true">B</div>
+<h3>Raw Baritone</h3>
+<button class="play" aria-label="Écouter la voix B, Raw Baritone">▶</button>
+</article>
+<article class="track voice" data-src="voix/c.mp3" data-title="Voix C · Warm Human Baritone">
+<div class="letter" aria-hidden="true">C</div>
+<h3>Warm Human Baritone</h3>
+<button class="play" aria-label="Écouter la voix C, Warm Human Baritone">▶</button>
+</article>
+<article class="track voice" data-src="voix/d.mp3" data-title="Voix D · Powerful Vocal">
+<div class="letter" aria-hidden="true">D</div>
+<h3>Powerful Vocal</h3>
+<button class="play" aria-label="Écouter la voix D, Powerful Vocal">▶</button>
+</article>
+</div>
+<p style="color:var(--muted);margin-top:10px">Écoute les 4 voix et dis-moi laquelle tu préfères avec les étoiles et un commentaire.</p>
+</section>
 <section>
 <h2>EN AVANT-PREMIÈRE</h2>
 <article class="track" data-src="letmeout.mp3" data-title="Let Me Out">
