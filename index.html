@@ -106,6 +106,7 @@ header p{color:var(--muted);max-width:44ch;margin:0 auto}
 <button class="play" aria-label="Écouter la voix D, Powerful Vocal">▶</button>
 </article>
 </div>
+<div id="voixAvis"></div>
 <p style="color:var(--muted);margin-top:10px">Écoute les 4 voix et dis-moi laquelle tu préfères avec les étoiles et un commentaire.</p>
 </section>
 <section>
@@ -133,7 +134,18 @@ header p{color:var(--muted);max-width:44ch;margin:0 auto}
 .voices .track.playing .letter{animation:pulse 1.2s ease-out infinite;box-shadow:0 0 22px var(--magenta)}
 .voices h3{font-size:.8rem;min-height:2.4em}
 .voices .avis{width:100%;text-align:left;font-size:.85rem}
-@media(max-width:560px){.voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.voices .rate{background:none;border:1px solid var(--line);border-radius:4px;color:var(--cyan);padding:3px 8px;font-size:.8rem}
+.voices .rate.sel{border-color:var(--magenta);color:#fff}
+#voixAvis{margin-top:10px}
+#voixAvis .avis{border:1px solid var(--line);border-radius:6px;padding:10px;background:#0d0819cc}
+@media(max-width:560px){
+.voices{gap:6px}
+.voices .track{padding:8px 4px;gap:6px}
+.voices .letter{max-width:52px;font-size:1.5rem;border-radius:6px}
+.voices h3{font-size:.6rem;min-height:3.6em;line-height:1.2}
+.voices .play{width:38px;height:38px;font-size:.9rem}
+.voices .rate{padding:2px 6px;font-size:.7rem}
+}
 </style>
 <section>
 <h2>EN AVANT-PREMIÈRE</h2>
@@ -332,6 +344,24 @@ if(AVIS_URL){
 /* Un seul son à la fois entre le lecteur et les clips */
 const medias=[...document.querySelectorAll('audio,video')];
 medias.forEach(m=>m.addEventListener('play',()=>medias.forEach(o=>{if(o!==m)o.pause()})));
+</script>
+<script>
+/* Voix : le formulaire d'avis s'ouvre sous les 4 cartes, pour la voix choisie */
+(()=>{
+  const zone=document.getElementById('voixAvis'),cards=[...document.querySelectorAll('.voice')];
+  const pairs=cards.map(c=>({c,d:c.querySelector('.avis')})).filter(p=>p.d);
+  if(!pairs.length)return;
+  pairs.forEach(({c,d})=>{
+    d.hidden=true;zone.append(d);
+    const b=document.createElement('button');b.type='button';b.className='rate';b.textContent='★ Avis';
+    b.setAttribute('aria-label','Donner mon avis sur '+c.dataset.title);
+    b.onclick=()=>{
+      pairs.forEach(p=>{p.d.hidden=p.d!==d;p.c.querySelector('.rate').classList.toggle('sel',p.d===d)});
+      d.open=true;d.scrollIntoView({block:'nearest',behavior:'smooth'});
+    };
+    c.append(b);
+  });
+})();
 </script>
 </body>
 </html>
